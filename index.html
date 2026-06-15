@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SKY-NET TRADING JOURNAL | Before & After Screenshots</title>
+    <title>SKY-NET TRADING JOURNAL | Fixed Analytics</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         :root {
@@ -118,7 +118,7 @@
         .btn-sm { padding: 4px 10px; font-size: 0.72rem; }
         .btn-warning { border-color: #ff9800; color: #ff9800; }
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); z-index: 1000; overflow-y: auto; }
-        .modal-content { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 28px; max-width: 700px; margin: 30px auto; }
+        .modal-content { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 28px; max-width: 750px; margin: 30px auto; }
         .modal-content h2 { margin-bottom: 20px; font-size: 1.2rem; }
         .form-group { margin-bottom: 14px; }
         .form-group label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -136,8 +136,8 @@
         .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--blue)); border-radius: 4px; transition: width 0.3s; }
         .danger-zone { border: 1px solid rgba(255, 23, 68, 0.3); border-radius: 10px; padding: 16px; margin-top: 14px; }
         .emotion-section { background: #0d1520; border-radius: 10px; padding: 16px; margin-top: 10px; border: 1px solid var(--border); }
+        .lessons-section { background: #0d1520; border-radius: 10px; padding: 16px; margin-top: 10px; border: 1px solid var(--border); }
         .sh-card { border-left: 3px solid var(--red); }
-        .screenshot-thumb { width: 24px; height: 24px; object-fit: cover; border-radius: 4px; cursor: pointer; }
         @media (max-width: 900px) {
             .sidebar { width: 70px; min-width: 70px; }
             .sidebar-logo h2 { font-size: 0.7rem; }
@@ -171,7 +171,6 @@
     </aside>
 
     <main class="main-content">
-        <!-- DASHBOARD -->
         <div class="tab-content active" id="tab-dashboard">
             <div class="header"><h1>📊 Dashboard</h1><div class="header-right"><button class="btn btn-primary" onclick="openAddTradeModal()">➕ Add Trade</button></div></div>
             <div id="dailyLossWarning" class="warning-banner" style="display:none;">
@@ -213,7 +212,6 @@
             </div>
         </div>
 
-        <!-- TRADES TAB -->
         <div class="tab-content" id="tab-trades">
             <div class="header"><h1>📋 Trades</h1><div class="header-right">
                 <button class="btn btn-primary" onclick="openAddTradeModal()">➕ Add Trade</button>
@@ -231,20 +229,22 @@
                 </div>
                 <div class="table-wrapper">
                     <table>
-                        <thead><tr><th>Date</th><th>Pair</th><th>Type</th><th>Dir</th><th>Entry</th><th>Exit</th><th>Lot</th><th>Risk%</th><th>P/L</th><th>Setup</th><th>😊</th><th>😐</th><th>😊</th><th>📸 Before</th><th>📸 After</th><th>Act</th></tr></thead>
-                        <tbody id="tradesTableBody"><tr><td colspan="16" style="text-align:center;">No trades yet. Click + Add Trade</td></tr></tbody>
+                        <thead>
+                            <tr><th>Date</th><th>Pair</th><th>Type</th><th>Dir</th><th>Entry</th><th>Exit</th><th>Lot</th><th>Risk%</th><th>P/L</th><th>Setup</th><th>😊</th><th>😐</th><th>😊</th><th>📋 Rules</th><th>🔄 Revenge</th><th>✅ Setup</th><th>📸 Before</th><th>📸 After</th><th>Act</th></tr>
+                        </thead>
+                        <tbody id="tradesTableBody"><tr><td colspan="19" style="text-align:center;">No trades yet. Click + Add Trade</td></tr></tbody>
                     </table>
                 </div>
                 <div style="margin-top:10px; color:var(--text-secondary);" id="tradeCount">0 trades</div>
             </div>
         </div>
 
-        <!-- CALENDAR TAB -->
         <div class="tab-content" id="tab-calendar"><div class="header"><h1>📅 Calendar</h1><button class="btn btn-primary" onclick="openAddTradeModal()">➕ Add Trade</button></div><div class="card"><div class="calendar-header"><button onclick="changeMonth(-1)">◀</button><span style="font-size:1.2rem;font-weight:bold;" id="calendarMonthYear"></span><button onclick="changeMonth(1)">▶</button></div><div class="calendar-grid" id="calendarGrid"></div><div id="dayDetail" style="margin-top:15px;padding:12px;background:#0d1520;border-radius:8px;"></div></div></div>
 
-        <!-- ANALYTICS TAB -->
         <div class="tab-content" id="tab-analytics">
-            <div class="header"><h1>📈 Analytics</h1></div>
+            <div class="header"><h1>📈 Analytics</h1>
+                <div class="header-right"><button class="btn" onclick="renderAnalytics()">🔄 Refresh Charts</button></div>
+            </div>
             <div class="main-grid">
                 <div>
                     <div class="card"><div class="card-title">📊 Performance by Instrument</div><div class="chart-container"><canvas id="instrumentChart"></canvas></div></div>
@@ -259,10 +259,8 @@
             </div>
         </div>
 
-        <!-- CALCULATOR TAB -->
         <div class="tab-content" id="tab-calculator"><div class="header"><h1>🧮 Risk Calculator</h1></div><div style="display:grid;gap:18px;grid-template-columns:1fr 1fr;"><div class="card"><div class="card-title">Position Size</div><div class="risk-calculator"><div class="form-group"><label>Instrument</label><select id="rcInstrument" onchange="updateCalculatorFields()"><option value="forex">Forex</option><option value="crypto">Crypto</option><option value="commodity">Commodity</option><option value="index">Indices</option><option value="synthetic">Synthetic</option></select></div><div class="form-row"><div class="form-group"><label>Balance ($)</label><input type="number" id="rcBalance" value="1000"></div><div class="form-group"><label>Risk %</label><input type="number" id="rcRiskPercent" value="1" step="0.1"></div></div><div class="form-row"><div class="form-group"><label>Entry</label><input type="number" id="rcEntry" step="any"></div><div class="form-group"><label>Stop Loss</label><input type="number" id="rcStopLoss" step="any"></div></div><div class="form-group"><label>Take Profit</label><input type="number" id="rcTakeProfit" step="any"></div><div class="risk-result" id="riskResult"></div></div></div><div class="card"><div class="card-title">📜 Trading Rules</div><div style="color:var(--text-secondary);line-height:2;"><p>✅ Max risk 1-2%</p><p>✅ Daily loss limit (set in Settings)</p><p>✅ Min R:R 1:2</p><p>✅ Import trades from CSV</p></div></div></div></div>
 
-        <!-- SETTINGS TAB -->
         <div class="tab-content" id="tab-settings">
             <div class="header"><h1>⚙️ Settings</h1></div>
             <div class="card"><div class="card-title">Profile & Risk Limits</div>
@@ -277,7 +275,6 @@
         </div>
     </main>
 
-    <!-- ADD TRADE MODAL (with Before & After screenshot uploads) -->
     <div class="modal" id="tradeModal">
         <div class="modal-content">
             <h2>📝 New Trade</h2>
@@ -287,17 +284,22 @@
                 <div class="form-row-3"><div class="form-group"><label>Entry</label><input type="number" id="tradeEntry" step="any" required></div><div class="form-group"><label>Exit</label><input type="number" id="tradeExit" step="any" required></div><div class="form-group"><label>Lot Size</label><input type="number" id="tradeLotSize" value="0.01" step="0.01"></div></div>
                 <div class="form-row-3"><div class="form-group"><label>Stop Loss</label><input type="number" id="tradeStopLoss" step="any"></div><div class="form-group"><label>Take Profit</label><input type="number" id="tradeTakeProfit" step="any"></div><div class="form-group"><label>Risk %</label><input type="number" id="tradeRisk" value="1.00" step="0.1"></div></div>
                 <div class="form-group"><label>Final P&L (USD) - Override</label><input type="number" id="tradeManualPnL" step="any" placeholder="Optional"></div>
-                <!-- Two screenshot fields -->
                 <div class="form-group"><label>📸 Screenshot BEFORE trade (max 500KB)</label><input type="file" id="tradeScreenshotBefore" accept="image/png,image/jpeg,image/jpg"></div>
                 <div class="form-group"><label>📸 Screenshot AFTER trade (max 500KB)</label><input type="file" id="tradeScreenshotAfter" accept="image/png,image/jpeg,image/jpg"></div>
                 <div class="form-row"><div class="form-group"><label>Session</label><select id="tradeSession"><option>London</option><option>NY</option><option>Asia</option><option>London/NY</option></select></div><div class="form-group"><label>Notes</label><input type="text" id="tradeTags"></div></div>
                 <div class="emotion-section"><div class="form-row"><div class="form-group"><label>Before</label><select id="tradeEmotionBefore"><option></option><option>😎 Confident</option><option>😰 Anxious</option><option>😌 Calm</option><option>😤 Revenge</option><option>🤑 Greedy</option><option>😱 FOMO</option></select></div><div class="form-group"><label>During</label><select id="tradeEmotionDuring"><option></option><option>😎 Confident</option><option>😰 Anxious</option><option>😵 Panic</option></select></div><div class="form-group"><label>After</label><select id="tradeEmotionAfter"><option></option><option>😊 Happy</option><option>😞 Regretful</option><option>😡 Angry</option></select></div></div><div class="form-group"><label>Discipline (1-10)</label><input type="number" id="tradeDiscipline" value="7" min="1" max="10"></div></div>
+                <div class="lessons-section">
+                    <div class="form-row">
+                        <div class="form-group"><label>📋 Did I follow rules?</label><select id="tradeFollowedRules"><option value="Yes">✅ Yes</option><option value="No">❌ No</option></select></div>
+                        <div class="form-group"><label>🔄 Did I revenge trade?</label><select id="tradeRevengeTrade"><option value="No">❌ No</option><option value="Yes">⚠️ Yes</option></select></div>
+                        <div class="form-group"><label>✅ Was my setup complete?</label><select id="tradeSetupComplete"><option value="Yes">✅ Yes</option><option value="No">❌ No</option></select></div>
+                    </div>
+                </div>
                 <div style="display:flex;gap:10px;margin-top:20px;"><button type="submit" class="btn btn-primary">Save</button><button type="button" class="btn" onclick="closeModal()">Cancel</button></div>
             </form>
         </div>
     </div>
 
-    <!-- Screenshot Modal (for viewing/updating Before or After) -->
     <div class="modal" id="screenshotModal">
         <div class="modal-content" style="max-width: 600px;">
             <h2 id="screenshotModalTitle">📸 Trade Screenshot</h2>
@@ -311,18 +313,17 @@
     </div>
 
     <script>
-        // ============ STORAGE ============
-        const STORAGE_KEY = 'skynet_journal_v7_before_after';
-        const SETTINGS_KEY = 'skynet_settings_v7';
-        const MISTAKES_KEY = 'skynet_mistakes_v7';
+        const STORAGE_KEY = 'skynet_journal_v9_analytics_fixed';
+        const SETTINGS_KEY = 'skynet_settings_v9';
+        const MISTAKES_KEY = 'skynet_mistakes_v9';
         let trades = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
         let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || { name: 'Trader', balance: 10000, goal: 3000, dailyLossLimit: 500 };
         let customMistakes = JSON.parse(localStorage.getItem(MISTAKES_KEY)) || ['Overtrading', 'No Stop Loss', 'Revenge Trading', 'Wrong Session'];
         let currentScreenshotTradeIndex = null;
-        let currentScreenshotType = null; // 'before' or 'after'
+        let currentScreenshotType = null;
+        let instrumentChart, dayChart, emotionChart, stopHuntChart;
 
-        // ============ MIGRATION: old single screenshot -> after ============
-        function migrateOldScreenshots() {
+        function migrateOldData() {
             let migrated = false;
             for (let i = 0; i < trades.length; i++) {
                 const t = trades[i];
@@ -331,11 +332,13 @@
                     delete t.screenshot;
                     migrated = true;
                 }
+                if (t.followedRules === undefined) { t.followedRules = 'No'; migrated = true; }
+                if (t.revengeTrade === undefined) { t.revengeTrade = 'No'; migrated = true; }
+                if (t.setupComplete === undefined) { t.setupComplete = 'No'; migrated = true; }
             }
             if (migrated) saveTrades();
         }
 
-        // ============ P&L CALCULATION ============
         function calculatePnL(t) {
             if (t.manualPnL !== undefined && t.manualPnL !== null && !isNaN(t.manualPnL)) return t.manualPnL;
             const dir = t.direction === 'LONG' ? 1 : -1;
@@ -346,7 +349,9 @@
             if (inst === 'forex') contract = 100000;
             else if (inst === 'commodity') contract = pair.includes('XAU') ? 100 : 100;
             else contract = 1;
-            return diff * (t.lotSize || 0.01) * contract;
+            let pnl = diff * (t.lotSize || 0.01) * contract;
+            console.log(`Trade ${t.pair}: PnL = ${pnl.toFixed(2)}`);
+            return pnl;
         }
         function getTotalPnL(arr = trades) { return arr.reduce((s, t) => s + calculatePnL(t), 0); }
         function getCurrentEquity() { return settings.balance + getTotalPnL(); }
@@ -366,7 +371,6 @@
         function loadSettingsUI() { document.getElementById('settingsName').value = settings.name; document.getElementById('settingsBalance').value = settings.balance; document.getElementById('settingsGoal').value = settings.goal; document.getElementById('dailyLossLimit').value = settings.dailyLossLimit || ''; updateEquityDisplay(); updateDailyLimitUI(); }
         function updateEquityDisplay() { let eq = getCurrentEquity(); let el = document.getElementById('sidebarEquity'); if(el) { el.textContent = '$'+eq.toFixed(2); el.className = 'equity-value' + (eq > settings.balance ? ' positive' : eq < settings.balance ? ' negative' : ''); } document.getElementById('sidebarUserName').textContent = settings.name; if(document.getElementById('settingsCurrentEquity')) document.getElementById('settingsCurrentEquity').textContent = '$'+eq.toFixed(2); }
         
-        // ============ CSV IMPORT ============
         function importCSV() {
             const input = document.createElement('input');
             input.type = 'file'; input.accept = '.csv';
@@ -412,7 +416,8 @@
                             setup: 'Manual Import', session: 'London', tags: 'imported',
                             emotionBefore: '', emotionDuring: '', emotionAfter: '', discipline: 7,
                             manualPnL: (manualPnL !== null && !isNaN(manualPnL)) ? manualPnL : null,
-                            screenshotBefore: null, screenshotAfter: null
+                            screenshotBefore: null, screenshotAfter: null,
+                            followedRules: 'No', revengeTrade: 'No', setupComplete: 'No'
                         };
                         trades.push(newTrade);
                         imported++;
@@ -425,10 +430,9 @@
             input.click();
         }
         
-        // ============ SCREENSHOT HANDLING (Before & After) ============
         function openScreenshotModal(tradeIndex, type) {
             currentScreenshotTradeIndex = tradeIndex;
-            currentScreenshotType = type; // 'before' or 'after'
+            currentScreenshotType = type;
             const trade = trades[tradeIndex];
             const img = document.getElementById('screenshotImg');
             const noMsg = document.getElementById('noScreenshotMsg');
@@ -465,16 +469,14 @@
             reader.readAsDataURL(file);
         }
         
-        // ============ STATISTICS HELPERS ============
         function getStopHuntStats() { let sh = trades.filter(t=>t.setup === 'Stop Hunt'); let ls = trades.filter(t=>t.setup === 'Liquidity Sweep'); let loss = [...sh, ...ls].reduce((s,t)=>s+calculatePnL(t),0); return {stopHunts:sh.length, liquidity:ls.length, totalLoss:loss}; }
         function getWinRate() { return trades.length ? (trades.filter(t=>calculatePnL(t)>0).length/trades.length)*100 : 0; }
         function getProfitFactor() { let p = trades.filter(t=>calculatePnL(t)>0).reduce((s,t)=>s+calculatePnL(t),0); let l = Math.abs(trades.filter(t=>calculatePnL(t)<0).reduce((s,t)=>s+calculatePnL(t),0)); return l===0 ? (p>0?Infinity:0) : p/l; }
         function getExpectancy() { return trades.length ? getTotalPnL()/trades.length : 0; }
         function getAvgDiscipline() { let d = trades.filter(t=>t.discipline).map(t=>Number(t.discipline)); return d.length ? d.reduce((a,b)=>a+b,0)/d.length : 0; }
         function getEmotionScore() { if(!trades.length) return 50; let score=50; trades.forEach(t=>{ if(t.emotionBefore?.includes('Confident')||t.emotionBefore?.includes('Calm')) score+=2; if(t.emotionBefore?.includes('Revenge')||t.emotionBefore?.includes('FOMO')) score-=2; if(t.emotionDuring?.includes('Panic')) score-=2; }); return Math.min(100,Math.max(0,score)); }
-        function getJournalConsistency() { if(!trades.length) return 0; let start = localStorage.getItem('skynet_journal_start_v7')?new Date(localStorage.getItem('skynet_journal_start_v7')):new Date(); let days = Math.max(1, Math.ceil((new Date()-start)/86400000)); let uniqueDays = new Set(trades.map(t=>t.date.split('T')[0])); return Math.min(100, Math.round((uniqueDays.size/days)*100)); }
+        function getJournalConsistency() { if(!trades.length) return 0; let start = localStorage.getItem('skynet_journal_start_v9')?new Date(localStorage.getItem('skynet_journal_start_v9')):new Date(); let days = Math.max(1, Math.ceil((new Date()-start)/86400000)); let uniqueDays = new Set(trades.map(t=>t.date.split('T')[0])); return Math.min(100, Math.round((uniqueDays.size/days)*100)); }
         
-        // ============ RENDER FUNCTIONS ============
         function renderAll() { updateEquityDisplay(); renderStats(); renderEquityChart(); renderMonthlyGoalChart(); renderTable(); renderGoal(); renderCalendar(); updateDisciplineScores(); renderMistakes(); updateStopHuntCard(); updateDailyLimitUI(); renderAnalytics(); }
         function renderStats() { let eq=getCurrentEquity(); let sh=getStopHuntStats(); let stats=[{label:'Equity',value:'$'+eq.toFixed(2),cls:eq>=settings.balance?'positive':'negative'},{label:'Total P/L',value:(getTotalPnL()>=0?'+':'')+'$'+getTotalPnL().toFixed(2),cls:getTotalPnL()>=0?'positive':'negative'},{label:'Win Rate',value:getWinRate().toFixed(1)+'%'},{label:'Profit Factor',value:getProfitFactor()===Infinity?'∞':getProfitFactor().toFixed(2)},{label:'Expectancy',value:'$'+getExpectancy().toFixed(2)},{label:'Stop/Liq',value:(sh.stopHunts+sh.liquidity),cls:'negative',sub:'$'+Math.abs(sh.totalLoss).toFixed(2)}]; document.getElementById('statsGrid').innerHTML=stats.map(s=>`<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-value ${s.cls||''}">${s.value}</div><div class="stat-change">${s.sub||''}</div></div>`).join(''); }
         function updateStopHuntCard() { let sh=getStopHuntStats(); document.getElementById('stopHuntCount').textContent=sh.stopHunts; document.getElementById('liquidityCount').textContent=sh.liquidity; document.getElementById('shPnL').textContent='$'+Math.abs(sh.totalLoss).toFixed(2); }
@@ -491,11 +493,24 @@
         function renderTable() {
             let tbody = document.getElementById('tradesTableBody');
             if (!tbody) return;
-            let filtered = trades.sort((a,b)=>new Date(b.date)-new Date(a.date));
+            let filtered = [...trades];
+            const filterInstrument = document.getElementById('filterInstrument')?.value || 'all';
+            const filterResult = document.getElementById('filterResult')?.value || 'all';
+            const filterSetup = document.getElementById('filterSetup')?.value || 'all';
+            const filterPair = (document.getElementById('filterPair')?.value || '').toLowerCase();
+            if (filterInstrument !== 'all') filtered = filtered.filter(t => t.instrument === filterInstrument);
+            if (filterResult === 'win') filtered = filtered.filter(t => calculatePnL(t) > 0);
+            if (filterResult === 'loss') filtered = filtered.filter(t => calculatePnL(t) < 0);
+            if (filterSetup !== 'all') filtered = filtered.filter(t => t.setup === filterSetup);
+            if (filterPair) filtered = filtered.filter(t => t.pair.toLowerCase().includes(filterPair));
+            filtered.sort((a,b)=>new Date(b.date)-new Date(a.date));
             tbody.innerHTML = filtered.map((t, idx) => {
                 const originalIdx = trades.indexOf(t);
                 const hasBefore = t.screenshotBefore && t.screenshotBefore.startsWith('data:image');
                 const hasAfter = t.screenshotAfter && t.screenshotAfter.startsWith('data:image');
+                const rulesIcon = t.followedRules === 'Yes' ? '✅' : '❌';
+                const revengeIcon = t.revengeTrade === 'Yes' ? '⚠️' : '✅';
+                const setupIcon = t.setupComplete === 'Yes' ? '✅' : '❌';
                 return `<tr>
                     <td>${new Date(t.date).toLocaleDateString()}</td>
                     <td>${t.pair}</td>
@@ -510,28 +525,29 @@
                     <td>${t.emotionBefore?.slice(0,2)||''}</td>
                     <td>${t.emotionDuring?.slice(0,2)||''}</td>
                     <td>${t.emotionAfter?.slice(0,2)||''}</td>
+                    <td>${rulesIcon}</td>
+                    <td>${revengeIcon}</td>
+                    <td>${setupIcon}</td>
                     <td><button class="btn btn-sm" onclick="openScreenshotModal(${originalIdx}, 'before')" style="background:transparent;">${hasBefore ? '📸✅' : '📸'}</button></td>
                     <td><button class="btn btn-sm" onclick="openScreenshotModal(${originalIdx}, 'after')" style="background:transparent;">${hasAfter ? '📸✅' : '📸'}</button></td>
                     <td><button class="btn btn-sm btn-danger" onclick="deleteTrade(${originalIdx})">🗑</button></td>
                 </tr>`;
             }).join('');
-            document.getElementById('tradeCount').textContent = `${trades.length} total`;
+            document.getElementById('tradeCount').textContent = `${trades.length} total | ${filtered.length} showing`;
         }
         function deleteTrade(idx){if(confirm('Delete?')){trades.splice(idx,1);saveTrades();renderAll();}}
         function clearAllTrades(){if(trades.length && confirm('Delete ALL?')){trades=[];saveTrades();renderAll();}}
         function archiveTrades(){if(trades.length && confirm('Export then clear?')){exportCSV();trades=[];saveTrades();renderAll();}}
-        function exportCSV(){let csv="Date,Instrument,Pair,Direction,Entry,Exit,Lot,Risk%,PnL,Setup,Session,Before,During,After,Discipline\n"; trades.forEach(t=>{csv+=`"${t.date}","${t.instrument}","${t.pair}","${t.direction}",${t.entry},${t.exit},${t.lotSize},${t.risk},${calculatePnL(t).toFixed(2)},"${t.setup}","${t.session}","${t.emotionBefore||''}","${t.emotionDuring||''}","${t.emotionAfter||''}",${t.discipline||7}\n`;}); let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`trades_${new Date().toISOString().slice(0,10)}.csv`;a.click();}
+        function exportCSV(){let csv="Date,Instrument,Pair,Direction,Entry,Exit,Lot,Risk%,PnL,Setup,Session,Before,During,After,Discipline,Rules,Revenge,SetupComplete\n"; trades.forEach(t=>{csv+=`"${t.date}","${t.instrument}","${t.pair}","${t.direction}",${t.entry},${t.exit},${t.lotSize},${t.risk},${calculatePnL(t).toFixed(2)},"${t.setup}","${t.session}","${t.emotionBefore||''}","${t.emotionDuring||''}","${t.emotionAfter||''}",${t.discipline||7},"${t.followedRules||'No'}","${t.revengeTrade||'No'}","${t.setupComplete||'No'}"\n`;}); let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`trades_${new Date().toISOString().slice(0,10)}.csv`;a.click();}
         
-        // ============ CALENDAR ============
         let calendarDate = new Date();
         function renderCalendar() { let grid = document.getElementById('calendarGrid'); if(!grid) return; let y=calendarDate.getFullYear(), m=calendarDate.getMonth(); document.getElementById('calendarMonthYear').innerText=new Date(y,m).toLocaleDateString('en-US',{month:'long',year:'numeric'}); let firstDay=new Date(y,m,1).getDay(), daysInMonth=new Date(y,m+1,0).getDate(); let html=''; ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>html+=`<div class="calendar-day-name">${d}</div>`); for(let i=0;i<firstDay;i++)html+='<div class="calendar-day other-month"></div>'; for(let d=1;d<=daysInMonth;d++){let iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; let dayTrades=trades.filter(t=>t.date?.startsWith(iso)); let pnl=dayTrades.reduce((s,t)=>s+calculatePnL(t),0); let isToday=new Date(y,m,d).toDateString()===new Date().toDateString(); html+=`<div class="calendar-day${isToday?' today':''}" onclick="showDayDetail('${iso}')">${d}${dayTrades.length?`<div class="cal-dot ${pnl>=0?'green':'red'}"></div>`:''}</div>`;} grid.innerHTML=html; }
         function changeMonth(d) { calendarDate.setMonth(calendarDate.getMonth()+d); renderCalendar(); }
         function showDayDetail(iso) { let dayTrades=trades.filter(t=>t.date?.startsWith(iso)); let detail=document.getElementById('dayDetail'); if(!dayTrades.length){detail.innerHTML=`<span>No trades on ${new Date(iso).toLocaleDateString()}</span>`;return;} let total=dayTrades.reduce((s,t)=>s+calculatePnL(t),0); detail.innerHTML=`<strong>${new Date(iso).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</strong> <span style="color:${total>=0?'#00c853':'#ff1744'}">${total>=0?'+':''}$${total.toFixed(2)}</span><br>${dayTrades.map(t=>`📌 ${t.pair} ${t.direction} | $${calculatePnL(t).toFixed(2)}`).join('<br>')}`; }
         
-        // ============ ANALYTICS ============
-        let instrumentChart, dayChart, emotionChart, stopHuntChart;
         function renderAnalytics() {
-            if (!document.getElementById('instrumentChart')) return;
+            console.log("Rendering analytics with", trades.length, "trades");
+            // Destroy existing charts
             if (instrumentChart) instrumentChart.destroy();
             if (dayChart) dayChart.destroy();
             if (emotionChart) emotionChart.destroy();
@@ -566,11 +582,9 @@
             document.getElementById('disciplineLog').innerHTML = recent.map(t => `<div class="insight-row"><span>${new Date(t.date).toLocaleDateString()} ${t.pair}</span><span>${t.emotionAfter||'--'}</span><span style="color:${(t.discipline||7)>=7?'var(--green)':'var(--red)'};">⭐${t.discipline||7}/10</span></div>`).join('');
         }
         
-        // ============ RISK CALCULATOR ============
         function updateCalculatorFields() { const inst = document.getElementById('rcInstrument').value; const def = { forex: ['1.08520','1.08310','0.00001'], crypto: ['67500','66000','1'], commodity: ['2315.50','2300.00','0.01'], index: ['38750','38900','1'], synthetic: ['1520.50','1510.00','0.01'] }; const [ev, sv, st] = def[inst] || def.forex; document.getElementById('rcEntry').value = ev; document.getElementById('rcEntry').step = st; document.getElementById('rcStopLoss').value = sv; document.getElementById('rcStopLoss').step = st; calculateRisk(); }
         function calculateRisk() { const b = parseFloat(document.getElementById('rcBalance').value) || 0, rp = parseFloat(document.getElementById('rcRiskPercent').value) || 1, e = parseFloat(document.getElementById('rcEntry').value) || 0, sl = parseFloat(document.getElementById('rcStopLoss').value) || 0, tp = parseFloat(document.getElementById('rcTakeProfit').value) || 0; const risk = b * (rp / 100), dist = Math.abs(e - sl), pos = dist > 0 ? risk / dist : 0, profit = tp > 0 ? Math.abs(tp - e) * pos : 0, rr = risk > 0 ? profit / risk : 0; document.getElementById('riskResult').innerHTML = `<div>💰 Risk Amount: <span>$${risk.toFixed(2)}</span></div><div>📏 Stop Distance: <span>${dist.toFixed(5)}</span></div><div>📐 Position Size: <span>${pos.toFixed(2)} units</span></div><div>🎯 Potential Loss: <span style="color:var(--red);">$${risk.toFixed(2)}</span></div><div>🏆 Potential Profit: <span style="color:var(--green);">$${profit.toFixed(2)}</span></div><div>⚖️ Risk/Reward: <span>1:${rr.toFixed(2)}</span></div>`; }
         
-        // ============ MODAL & FORM ============
         function openAddTradeModal() { document.getElementById('tradeModal').style.display='block'; document.getElementById('tradeDate').value=new Date().toISOString().slice(0,16); if(checkDailyLossWarning()) alert('⚠️ Daily loss limit already exceeded. Consider stopping trading.'); }
         function closeModal() { document.getElementById('tradeModal').style.display='none'; document.getElementById('tradeForm').reset(); }
         document.getElementById('tradeForm').addEventListener('submit',function(e){ e.preventDefault(); let manual=parseFloat(document.getElementById('tradeManualPnL').value); let beforeFile = document.getElementById('tradeScreenshotBefore').files[0]; let afterFile = document.getElementById('tradeScreenshotAfter').files[0];
@@ -593,13 +607,16 @@
                     discipline: parseInt(document.getElementById('tradeDiscipline').value)||7,
                     manualPnL: isNaN(manual)?null:manual,
                     screenshotBefore: beforeUrl,
-                    screenshotAfter: afterUrl
+                    screenshotAfter: afterUrl,
+                    followedRules: document.getElementById('tradeFollowedRules').value,
+                    revengeTrade: document.getElementById('tradeRevengeTrade').value,
+                    setupComplete: document.getElementById('tradeSetupComplete').value
                 });
                 saveTrades(); closeModal(); renderAll();
                 if(checkDailyLossWarning()) alert('⚠️ Daily loss limit now exceeded!');
             };
             const validateAndRead = (file, callback) => {
-                if(!file) { callback(null); return; }
+                if(!file) { callback(null); return true; }
                 if(file.size > 500*1024) { alert('One of the screenshots exceeds 500KB. Please compress.'); return false; }
                 const reader = new FileReader();
                 reader.onload = ev => callback(ev.target.result);
@@ -609,20 +626,19 @@
             let beforeDone = false, afterDone = false;
             let beforeResult = null, afterResult = null;
             const checkAll = () => { if(beforeDone && afterDone) processSave(beforeResult, afterResult); };
-            if(validateAndRead(beforeFile, (url)=>{ beforeResult=url; beforeDone=true; checkAll(); }) === false) return;
-            if(validateAndRead(afterFile, (url)=>{ afterResult=url; afterDone=true; checkAll(); }) === false) return;
+            if(!validateAndRead(beforeFile, (url)=>{ beforeResult=url; beforeDone=true; checkAll(); })) return;
+            if(!validateAndRead(afterFile, (url)=>{ afterResult=url; afterDone=true; checkAll(); })) return;
             if(!beforeFile && !afterFile) { processSave(null, null); }
         });
         
-        // ============ TAB SWITCHING ============
         function switchTab(name){ document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); document.getElementById(`tab-${name}`).classList.add('active'); document.querySelector(`.nav-item[data-tab="${name}"]`).classList.add('active'); if(name==='calendar') renderCalendar(); if(name==='analytics') renderAnalytics(); if(name==='settings') loadSettingsUI(); if(name==='trades') renderTable(); if(name==='dashboard'){renderEquityChart(); renderMonthlyGoalChart(); updateDailyLimitUI();} }
         document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
         window.onclick = function(e) { if(e.target === document.getElementById('tradeModal')) closeModal(); if(e.target === document.getElementById('screenshotModal')) closeScreenshotModal(); };
         window.openScreenshotModal = openScreenshotModal; window.saveScreenshotForCurrentTrade = saveScreenshotForCurrentTrade; window.closeScreenshotModal = closeScreenshotModal;
+        window.renderAnalytics = renderAnalytics;  // manual refresh
         
-        // ============ INIT ============
-        if(!localStorage.getItem('skynet_journal_start_v7')) localStorage.setItem('skynet_journal_start_v7', new Date().toISOString());
-        migrateOldScreenshots();
+        if(!localStorage.getItem('skynet_journal_start_v9')) localStorage.setItem('skynet_journal_start_v9', new Date().toISOString());
+        migrateOldData();
         loadSettingsUI(); renderAll(); updateDailyLimitUI();
     </script>
 </body>
